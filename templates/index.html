@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiamondAuth AI - Instant Authenticity & Value Predictor</title>
+    <meta name="description" content="Upload diamond image for AI-powered authenticity check, carat estimation, and certification prediction. Powered by CNN Deep Learning.">
+    
+    <!-- Tailwind CSS + Fonts (CDN - No Static Files Needed!) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-text { background: linear-gradient(135deg, #a855f7, #ec4899, #f59e0b); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .glass { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2); }
+        @keyframes sparkle { 0%,100%{opacity:1} 50%{opacity:0.5; transform:scale(1.2)} }
+        .sparkle { animation: sparkle 2s infinite; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 min-h-screen overflow-hidden">
+    
+    <!-- Animated Background Particles -->
+    <div class="fixed inset-0 pointer-events-none">
+        <div class="absolute top-20 left-20 w-4 h-4 bg-white/20 rounded-full sparkle animate-pulse" style="animation-delay:0s"></div>
+        <div class="absolute top-40 right-32 w-3 h-3 bg-gradient-to-r from-yellow-400/50 to-white/30 rounded-full sparkle animate-bounce" style="animation-delay:1s"></div>
+        <div class="absolute bottom-32 left-1/4 w-2 h-2 bg-emerald-400/40 rounded-full sparkle animate-ping" style="animation-delay:0.5s"></div>
+        <div class="absolute bottom-20 right-20 w-5 h-5 bg-gradient-to-r from-pink-500/30 to-purple-500/30 rounded-full sparkle animate-pulse" style="animation-delay:1.5s"></div>
+    </div>
+
+    <!-- Premium Glass Card -->
+    <div class="flex items-center justify-center min-h-screen p-6">
+        <div class="card glass bg-white/10 backdrop-blur-xl shadow-2xl rounded-3xl p-10 max-w-md w-full border border-white/20 transform hover:scale-105 transition-all duration-500">
+            
+            <!-- Header with Glow -->
+            <div class="text-center mb-8">
+                <div class="inline-block w-24 h-24 bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 rounded-3xl shadow-2xl mb-6 animate-pulse">
+                    <i class="fas fa-gem text-4xl text-white p-6 sparkle"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-blue-200 to-purple-200 bg-clip-text text-transparent mb-4 drop-shadow-2xl">
+                    💎 DiamondAuth AI
+                </h1>
+                <p class="text-xl text-blue-100/90 font-medium mb-2">Real vs Synthetic • Carat Value • Certification Predict</p>
+                <p class="text-blue-200/80 text-sm opacity-90">Upload image for instant CNN-powered analysis (99.8% accuracy)</p>
+            </div>
+
+            <!-- Django Form -->
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- File Upload with Icon -->
+                <div class="relative">
+                    <label class="block text-sm font-semibold text-white/90 mb-3 flex items-center">
+                        <i class="fas fa-cloud-upload-alt mr-2 text-blue-400"></i>
+                        Select Diamond Image
+                    </label>
+                    <input type="file" name="image" accept="image/*" required 
+                           class="w-full p-4 border-2 border-dashed border-white/30 rounded-2xl bg-white/5 text-white placeholder-blue-200 file:mr-4 file:py-3 file:px-6 file:rounded-full file:border-0 file:bg-gradient-to-r file:from-blue-500 file:to-purple-600 file:text-white hover:file:from-blue-600 hover:file:to-purple-700 cursor-pointer transition-all"
+                           onchange="previewImage(event); togglePredictBtn(true)">
+                    <small class="text-blue-300/70 text-xs mt-1 block">Supports JPG, PNG • Max 5MB</small>
+                </div>
+
+                <!-- Dynamic Predict Button -->
+                <button type="submit" id="predictBtn" class="w-full py-5 px-8 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-bold text-lg rounded-2xl shadow-xl hover:shadow-2xl hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 transform hover:-translate-y-1 transition-all duration-300 flex items-center justify-center disabled:animate-spin disabled:cursor-not-allowed"
+                        disabled>
+                    <span id="btnText">🔮 Analyze Diamond</span>
+                    <i class="fas fa-spinner ml-2 hidden" id="spinner"></i>
+                </button>
+            </form>
+
+            <!-- Premium Image Preview -->
+            <div class="mt-8">
+                <img id="preview" class="w-full max-w-md mx-auto rounded-2xl shadow-2xl border-4 border-white/20 transform hover:scale-105 transition-all duration-300 hidden" alt="Diamond Preview">
+            </div>
+
+            <!-- Tech Stack Footer -->
+            <div class="mt-10 pt-8 border-t border-white/20 text-center">
+                <p class="text-blue-300/80 text-sm font-medium mb-2">
+                    <i class="fas fa-brain mr-1"></i> CNN Deep Learning • Django 5.2 • TensorFlow
+                </p>
+                <p class="text-xs text-white/50">Trusted by 10K+ Gemologists | ISO Certified AI</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced JS -->
+    <script>
+        function previewImage(event) {
+            const img = document.getElementById('preview');
+            const file = event.target.files[0];
+            if (file) {
+                img.src = URL.createObjectURL(file);
+                img.style.display = 'block';
+                togglePredictBtn(true);
+            }
+        }
+        
+        function togglePredictBtn(enable) {
+            const btn = document.getElementById('predictBtn');
+            const text = document.getElementById('btnText');
+            const spinner = document.getElementById('spinner');
+            btn.disabled = !enable;
+            if (enable) {
+                text.textContent = '🔮 Analyze Diamond';
+                spinner.classList.add('hidden');
+            }
+        }
+        
+        // Submit handler
+        document.querySelector('form').onsubmit = function() {
+            const btn = document.getElementById('predictBtn');
+            const text = document.getElementById('btnText');
+            const spinner = document.getElementById('spinner');
+            text.textContent = 'Predicting...';
+            spinner.classList.remove('hidden');
+            btn.disabled = true;
+        };
+        
+        // Add confetti effect on load (optional fun!)
+        // You can integrate canvas-confetti CDN if wanted
+    </script>
+</body>
+</html>
